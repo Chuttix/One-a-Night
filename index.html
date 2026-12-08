@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>One a Night: insert coin, get a movie</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
+<style>
+:root{--pink:#ff2e97;--cyan:#27e8ff;--yel:#ffe36b;--ink:#f6eeff;--mute:#c7b3ea;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:#10002b;color:var(--ink);font:22px/1.25 "VT323","Courier New",monospace;padding-bottom:env(safe-area-inset-bottom,0px);overflow-x:hidden}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px)}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(#10002b 0%,#3c096c 45%,#9d1c8f 70%,#ff5fa2 100%)}
+.sun{position:absolute;left:50%;top:30%;width:min(62vw,430px);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:linear-gradient(#fff36b,#ff5fa2 58%,#b517ff);box-shadow:0 0 80px rgba(255,80,170,.6)}
+.sun::after{content:"";position:absolute;inset:50% 0 0;border-radius:0 0 50% 50%;background:repeating-linear-gradient(transparent 0 9px,#7a1fa0 9px 15px)}
+.floor{position:absolute;left:-60%;right:-60%;bottom:-8%;height:52%;transform:perspective(420px) rotateX(64deg);transform-origin:bottom;background:linear-gradient(rgba(16,0,43,.95),transparent 70%),repeating-linear-gradient(90deg,rgba(39,232,255,.8) 0 2px,transparent 2px 70px),repeating-linear-gradient(0deg,rgba(39,232,255,.8) 0 2px,transparent 2px 70px);background-color:#14002e;animation:go 1.6s linear infinite}
+@keyframes go{from{background-position:0 0,0 0,0 0}to{background-position:0 0,0 0,0 70px}}
+.ticker{overflow:hidden;white-space:nowrap;border-bottom:2px solid var(--pink);background:rgba(16,0,43,.7);color:var(--yel);font-family:"Press Start 2P",monospace;font-size:10px;padding:9px 0}
+.ticker span{display:inline-block;padding-left:100%;animation:tick 28s linear infinite}
+@keyframes tick{to{transform:translateX(-100%)}}
+main{max-width:1040px;margin:0 auto;padding:24px 16px 50px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+h1{font:400 clamp(20px,5.2vw,44px)/1.2 "Press Start 2P",monospace;margin:0;color:#fff;text-shadow:3px 3px 0 var(--pink),-3px -3px 0 var(--cyan),0 0 26px rgba(255,46,151,.8)}
+.hud{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{font-size:20px;padding:4px 12px;border-radius:99px;color:var(--yel);background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-family:inherit}
+button.pill{cursor:pointer}
+.sub{color:var(--mute);margin:8px 0 22px;font-size:24px}
+.lab{font:400 11px/1.5 "Press Start 2P",monospace;color:var(--cyan);margin:0 0 12px;text-shadow:0 0 10px var(--cyan)}
+button,select,a{font-family:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
+.glass{position:relative;background:linear-gradient(135deg,rgba(255,255,255,.17),rgba(255,255,255,.04));backdrop-filter:blur(20px) saturate(1.8);-webkit-backdrop-filter:blur(20px) saturate(1.8);border:1px solid rgba(255,255,255,.24);border-radius:24px;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.1),0 22px 50px rgba(0,0,0,.45),0 0 44px rgba(255,46,151,.14)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;background:radial-gradient(280px circle at var(--mx,25%) var(--my,0%),rgba(255,255,255,.3),transparent 62%)}
+.glass>*{position:relative;z-index:1}
+.moods{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:24px}
+.mood{--c:#fff;font:400 9px/1 "Press Start 2P",monospace;color:#1a0033;border:0;cursor:pointer;padding:14px 16px;border-radius:99px;background:linear-gradient(rgba(255,255,255,.6),rgba(255,255,255,0) 55%),var(--c);box-shadow:0 5px 0 rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.8);transition:transform .08s,box-shadow .2s}
+.mood:hover{box-shadow:0 5px 0 rgba(0,0,0,.4),0 0 20px var(--c)}
+.mood[aria-pressed="true"]{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.4),0 0 28px var(--c),0 0 6px #fff}
+.feature{display:grid;grid-template-columns:270px 1fr;gap:28px;padding:24px;min-height:220px}
+.feature.pop{animation:pop .5s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.97);filter:blur(6px)}}
+.poster{position:relative;aspect-ratio:2/3;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:10px;color:#fff;background:linear-gradient(160deg,hsl(var(--h) 65% 42%),hsl(calc(var(--h) + 60) 70% 14%));box-shadow:0 14px 30px rgba(0,0,0,.5),0 0 0 2px rgba(255,255,255,.25)}
+.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.poster b{font:400 11px/1.4 "Press Start 2P",monospace}
+.poster span{font-size:20px;opacity:.85}
+.tilt{transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .12s ease-out}
+.feature h2{font:400 clamp(15px,2.6vw,26px)/1.45 "Press Start 2P",monospace;margin:0 0 10px;text-shadow:0 0 18px rgba(39,232,255,.55)}
+.meta{color:var(--mute);margin:0 0 8px;font-size:24px}
+.meter{display:flex;gap:4px;margin:0 0 14px}
+.meter i{width:20px;height:12px;border-radius:3px;background:rgba(255,255,255,.14)}
+.meter i.on{background:linear-gradient(var(--yel),#ff9d2e);box-shadow:0 0 10px rgba(255,200,60,.7)}
+.why{font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;max-width:58ch;margin:0 0 14px;color:#f0e6ff}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tag{font-size:20px;padding:0 10px;border-radius:6px;background:rgba(39,232,255,.14);border:1px solid rgba(39,232,255,.5);color:var(--cyan)}
+.where{color:var(--mute);margin:0 0 18px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.btn{font:400 10px/1.3 "Press Start 2P",monospace;color:#1a0033;border:0;cursor:pointer;text-decoration:none;display:inline-block;padding:14px 16px;border-radius:12px;background:linear-gradient(rgba(255,255,255,.7),rgba(255,255,255,0) 50%),linear-gradient(#ffe36b,#ff9d2e);box-shadow:0 5px 0 #a3480a,0 10px 22px rgba(255,150,0,.35);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #a3480a}
+.btn.alt{color:#fff;background:linear-gradient(rgba(255,255,255,.3),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.4);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 5px 0 rgba(0,0,0,.4)}
+.btn.alt:active{box-shadow:0 1px 0 rgba(0,0,0,.4)}
+.btn[aria-pressed="true"]{background:linear-gradient(rgba(255,255,255,.5),rgba(255,255,255,0) 50%),linear-gradient(#7dffb4,#18c47a);box-shadow:0 5px 0 #0a6d46,0 0 22px rgba(60,255,160,.4)}
+section{margin-top:46px}
+h3{font:400 14px/1.5 "Press Start 2P",monospace;margin:0 0 16px;color:var(--yel);text-shadow:0 0 12px rgba(255,227,107,.6)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+input[type=search],select{font:22px "VT323",monospace;padding:8px 14px;border-radius:12px;color:var(--ink);background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+input[type=search]{flex:1;min-width:200px;max-width:420px}
+select option{color:#1a0033}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px}
+.card{cursor:pointer;padding:10px;text-align:left;color:var(--ink);border-radius:18px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:transform .15s,box-shadow .2s}
+.card:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 0 0 2px var(--cyan),0 0 26px rgba(39,232,255,.5)}
+.card .poster{margin-bottom:8px}
+.card strong{display:block;font-weight:400;line-height:1.1}
+.card small{color:var(--mute);font-size:19px}
+.card.saved small{color:#7dffb4}
+.empty,.note{color:var(--mute)}
+.open{display:block;width:100%;background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.card>.qa{position:absolute;top:16px;right:16px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.55);background:rgba(16,0,43,.7);color:#fff;font:26px/1 "VT323",monospace;cursor:pointer;padding:0;z-index:3}
+.card>.qa[aria-pressed="true"]{background:#18c47a;color:#06251a;border-color:#7dffb4}
+.feature .poster{cursor:pointer}
+.modal{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(10,0,30,.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.modal[hidden]{display:none}
+.sheet{width:min(880px,100%);overflow:hidden;animation:pop .35s cubic-bezier(.2,.9,.3,1.2)}
+.sheet .scroll{max-height:92vh;max-height:92dvh;overflow:auto}
+.sheet>.x{position:absolute;top:12px;right:12px;z-index:5;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.55);background:rgba(16,0,43,.7);color:#fff;font:30px/1 "VT323",monospace;cursor:pointer;padding:0}
+.hero{height:210px;background-size:cover;background-position:center 25%;position:relative}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(16,0,43,.05),rgba(16,0,43,.95))}
+.mbody{display:grid;grid-template-columns:200px 1fr;gap:26px;padding:0 26px 26px}
+.mbody>.poster{margin-top:-96px;z-index:2}
+.mbody h2{font:400 clamp(15px,2.4vw,24px)/1.45 "Press Start 2P",monospace;margin:0 0 8px;text-shadow:0 0 18px rgba(39,232,255,.55)}
+.tagline{color:var(--cyan);font-size:24px;margin:0 0 8px}
+.stars{color:var(--yel);font-size:30px;text-shadow:0 0 12px rgba(255,200,60,.7)}
+.facts{margin:0 0 14px;display:grid;grid-template-columns:auto 1fr;gap:2px 16px}
+.facts dt{color:var(--mute)}
+.facts dd{margin:0}
+.sim{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px}
+.sim strong{display:block;font-weight:400;font-size:18px;line-height:1.1;margin-top:6px}
+@media (max-width:700px){.mbody{grid-template-columns:1fr}.mbody>.poster{width:150px}.hero{height:150px}}
+.blink{animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.2}}
+.more{margin:26px auto 0;display:block}
+footer{margin-top:50px;font-size:18px;color:var(--mute)}
+@media (max-width:700px){.feature{grid-template-columns:1fr}.feature .poster{max-width:210px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><div class="sun"></div><div class="floor"></div></div>
+<div class="ticker" aria-hidden="true"><span>★ ONE A NIGHT ★ INSERT COIN ★ ONE MOVIE EVERY DAY ★ PICK YOUR MOOD ★ PLAYER 1 READY ★ HIGH SCORE: KEEP YOUR STREAK ALIVE ★</span></div>
+<main>
+<div class="top"><h1>One a Night</h1>
+<div class="hud"><span class="pill" id="date"></span><span class="pill" id="streak"></span><button class="pill" id="snd" aria-pressed="false">SOUND: OFF</button></div></div>
+<p class="sub">One film picked for you every day. Choose a mood to change tonight’s pick.</p>
+
+<p class="lab">▶ SELECT YOUR MOOD</p>
+<div class="moods" id="moods" role="group" aria-label="Mood"></div>
+
+<article class="feature glass" id="feature" aria-live="polite"><p class="note blink">LOADING…</p></article>
+
+<section><h3>▶ MY WATCHLIST</h3><div class="grid" id="watchlist"></div></section>
+
+<section><h3>▶ ALL FILMS</h3>
+<div class="tools"><input type="search" id="q" placeholder="Search by title" aria-label="Search films"><select id="genre" aria-label="Genre"><option value="">All genres</option></select></div>
+<div class="grid" id="all"></div>
+<button class="btn more" id="more" hidden>Show more</button>
+</section>
+
+<footer>This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming availability data is provided by JustWatch.</footer>
+</main>
+<div class="modal" id="modal" hidden><div class="sheet glass" id="sheet" role="dialog" aria-modal="true" aria-labelledby="mt"></div></div>
+
+<script>
+const IMG="https://image.tmdb.org/t/p/w342";
+const MOODS={
+ cozy:{c:"#ff8bd1",any:["Family","Animation","Romance","Comedy"],not:["Horror","Thriller","Crime","War"]},
+ thrilling:{c:"#ff5d6c",any:["Thriller","Crime","Action","Horror"],not:["Family","Animation"]},
+ "mind-bending":{c:"#b894ff",any:["Science Fiction","Mystery"],not:["Family"]},
+ funny:{c:"#ffe36b",any:["Comedy"],not:[]},
+ emotional:{c:"#5fe9ff",any:["Drama","Romance"],not:["Horror","Action"]},
+ adventurous:{c:"#6dffae",any:["Adventure","Fantasy","Action"],not:["Horror"]}
+};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let movies=[],byId=new Map(),region="LK",mood=null,rolled=null,list=[],shown=48,snd=false,ctx,hot=null;
+const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+try{list=JSON.parse(localStorage.getItem("ian-watchlist")||"[]")}catch(e){list=[]}
+if(!Array.isArray(list))list=[];
+const save=()=>{try{localStorage.setItem("ian-watchlist",JSON.stringify(list))}catch(e){}};
+const hue=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h};
+const dayNum=()=>{const d=new Date();return Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()/864e5)};
+const inMood=(f,k)=>{const m=MOODS[k];return f.g.some(x=>m.any.includes(x))&&!f.g.some(x=>m.not.includes(x))};
+
+function beep(f=660,d=.08){
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!snd||!AC)return;
+  try{ctx=ctx||new AC();const o=ctx.createOscillator(),g=ctx.createGain();o.type="square";o.frequency.value=f;g.gain.value=.04;o.connect(g);g.connect(ctx.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+d);o.stop(ctx.currentTime+d)}catch(e){}
+}
+function streak(){
+  try{const t=dayNum();let s=JSON.parse(localStorage.getItem("ian-streak")||"{}");
+  if(s.d!==t){s={d:t,n:s.d===t-1?(s.n||0)+1:1};localStorage.setItem("ian-streak",JSON.stringify(s))}
+  return s.n||1}catch(e){return 1}
+}
+function pool(){
+  let p=movies.filter(f=>f.r>=7.2&&f.p&&(!mood||inMood(f,mood)));
+  if(!p.length)p=movies.filter(f=>!mood||inMood(f,mood));
+  return p;
+}
+function todays(){const p=pool().sort((a,b)=>a.id-b.id);return p.length?p[(dayNum()*2654435761>>>0)%p.length]:null}
+function poster(f){
+  return `<div class="poster tilt" style="--h:${hue(f.t)}">${f.p?`<img src="${IMG}${esc(f.p)}" alt="" loading="lazy">`:`<b>${esc(f.t)}</b><span>${f.y||""}</span>`}</div>`;
+}
+function renderMoods(){
+  $("moods").innerHTML=[null,...Object.keys(MOODS)].map(x=>`<button class="mood" style="--c:${x?MOODS[x].c:"#fff"}" data-m="${x||""}" aria-pressed="${x===mood}">${x?x.toUpperCase():"ANY MOOD"}</button>`).join("");
+}
+function flash(){const e=$("feature");e.classList.remove("pop");void e.offsetWidth;if(!calm)e.classList.add("pop")}
+function renderFeature(){
+  const f=rolled||todays();
+  if(!f){$("feature").innerHTML='<p class="note">No films match this mood yet.</p>';return}
+  const on=list.includes(f.id),o=f.o.length>320?f.o.slice(0,317).replace(/\s+\S*$/,"")+"…":f.o;
+  const trailer=f.yt?`https://www.youtube.com/watch?v=${encodeURIComponent(f.yt)}`:`https://www.youtube.com/results?search_query=${encodeURIComponent(f.t+" "+f.y+" trailer")}`;
+  const label=rolled?"RANDOM PICK":mood?`TONIGHT’S ${mood.toUpperCase()} PICK`:"TONIGHT’S PICK";
+  $("feature").innerHTML=`${poster(f).replace('<div class','<div data-open="'+f.id+'" class')}<div><p class="lab">▶ ${label}</p><h2>${esc(f.t)}</h2>
+  <p class="meta">${f.y||""}${f.m?` · ${Math.floor(f.m/60)}h ${f.m%60}m`:""} · SCORE ${f.r}/10</p>
+  <div class="meter" aria-hidden="true">${Array.from({length:10},(_,i)=>`<i class="${i<Math.round(f.r)?"on":""}"></i>`).join("")}</div>
+  <p class="why">${esc(o)}</p>
+  <div class="tags">${f.g.map(x=>`<span class="tag">${esc(x)}</span>`).join("")}</div>
+  <p class="where">${f.s.length?`Streaming in ${esc(region)}: ${f.s.map(esc).join(", ")}`:`No streaming info for ${esc(region)}`}</p>
+  <div class="row"><button class="btn" data-w="${f.id}" aria-pressed="${on}">${on?"✓ SAVED":"+ WATCHLIST"}</button>
+  <a class="btn alt" target="_blank" rel="noopener" href="${trailer}">▶ TRAILER</a>
+  <button class="btn alt" data-open="${f.id}">ℹ DETAILS</button><button class="btn alt" data-act="roll">🎲 SURPRISE ME</button>${rolled?'<button class="btn alt" data-act="daily">↩ DAILY PICK</button>':""}</div></div>`;
+}
+function grid(el,items,empty){
+  el.innerHTML=items.length?items.map(f=>{const on=list.includes(f.id);return `<div class="card glass${on?" saved":""}"><button class="open" data-open="${f.id}" aria-label="${esc(f.t)}, view details">${poster(f)}<strong>${esc(f.t)}</strong><small>${f.y||""} · ★ ${f.r}</small></button><button class="qa" data-w="${f.id}" aria-pressed="${on}" aria-label="${on?"Remove from":"Add to"} watchlist: ${esc(f.t)}">${on?"✓":"+"}</button></div>`}).join(""):`<p class="empty">${empty}</p>`;
+}
+function filtered(){
+  const q=$("q").value.trim().toLowerCase(),g=$("genre").value;
+  return movies.filter(f=>(!q||f.t.toLowerCase().includes(q))&&(!g||f.g.includes(g)));
+}
+function renderLists(){
+  grid($("watchlist"),list.map(i=>byId.get(i)).filter(Boolean),"Nothing saved yet. Add tonight’s pick or tap any film below.");
+  const all=filtered();
+  grid($("all"),all.slice(0,shown),"No films match. Try another title or genre.");
+  $("more").hidden=all.length<=shown;
+}
+let openId=null,lastFocus=null;
+const stars=r=>{const x=Math.round(r)/2;return "★".repeat(Math.floor(x))+(x%1?"½":"")};
+function similar(f){return movies.filter(x=>x.id!==f.id&&x.p).map(x=>[x.g.filter(g=>f.g.includes(g)).length*10+(x.l===f.l?3:0)+x.r/10,x]).filter(a=>a[0]>=10).sort((a,b)=>b[0]-a[0]).slice(0,6).map(a=>a[1])}
+function renderModal(id){
+  const f=byId.get(id),on=list.includes(id),sim=similar(f);
+  const trailer=f.yt?`https://www.youtube.com/watch?v=${encodeURIComponent(f.yt)}`:`https://www.youtube.com/results?search_query=${encodeURIComponent(f.t+" "+f.y+" trailer")}`;
+  const rows=[["Director",f.d],["Cast",(f.c||[]).join(", ")],["Released",f.rd],["Language",f.l&&f.l.toUpperCase()],["Runtime",f.m?`${Math.floor(f.m/60)}h ${f.m%60}m`:""]].filter(r=>r[1]);
+  const bg=f.bd?`background-image:url(https://image.tmdb.org/t/p/w780${esc(f.bd)})`:`background:linear-gradient(160deg,hsl(${hue(f.t)} 65% 42%),hsl(${hue(f.t)+60} 70% 14%))`;
+  $("sheet").innerHTML=`<button class="x" data-act="close" aria-label="Close details">×</button><div class="scroll"><div class="hero" style="${bg}"></div>
+  <div class="mbody">${poster(f)}<div><h2 id="mt">${esc(f.t)}</h2>
+  ${f.tg?`<p class="tagline">“${esc(f.tg)}”</p>`:""}
+  <p class="meta">${f.y||""} · <span class="stars">${stars(f.r)}</span> ${(Math.round(f.r)/2).toFixed(1)}/5 · ${f.r}/10${f.v?` · ${f.v.toLocaleString()} ratings`:""}</p>
+  <div class="meter" aria-hidden="true">${Array.from({length:10},(_,i)=>`<i class="${i<Math.round(f.r)?"on":""}"></i>`).join("")}</div>
+  <p class="why">${esc(f.o)}</p>
+  <div class="tags">${f.g.map(x=>`<span class="tag">${esc(x)}</span>`).join("")}</div>
+  <dl class="facts">${rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>
+  <p class="where">${f.s.length?`Streaming in ${esc(region)}: ${f.s.map(esc).join(", ")}`:`No streaming info for ${esc(region)}`}</p>
+  <div class="row"><button class="btn" data-w="${f.id}" aria-pressed="${on}">${on?"✓ SAVED":"+ WATCHLIST"}</button><a class="btn alt" target="_blank" rel="noopener" href="${trailer}">▶ TRAILER</a></div>
+  ${sim.length?`<p class="lab" style="margin-top:24px">▶ MORE LIKE THIS</p><div class="sim">${sim.map(s=>`<button class="open" data-open="${s.id}" aria-label="${esc(s.t)}">${poster(s)}<strong>${esc(s.t)}</strong></button>`).join("")}</div>`:""}
+  </div></div></div>`;
+}
+function openFilm(id){
+  if(!byId.has(id))return;
+  if(openId===null)lastFocus=document.activeElement;
+  openId=id;$("modal").hidden=false;document.body.style.overflow="hidden";
+  renderModal(id);beep(700,.05);
+  try{history.replaceState(null,"","#film-"+id)}catch(e){}
+  const x=$("sheet").querySelector(".x");if(x)x.focus();
+}
+function closeFilm(){
+  if(openId===null)return;
+  openId=null;$("modal").hidden=true;document.body.style.overflow="";
+  try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
+  if(lastFocus&&lastFocus.focus)lastFocus.focus();
+}
+function openFromHash(){const m=/^#film-(\d+)$/.exec(location.hash);if(m)openFilm(+m[1])}
+document.addEventListener("keydown",e=>{
+  if(openId===null)return;
+  if(e.key==="Escape"){closeFilm();return}
+  if(e.key==="Tab"){const els=[...$("sheet").querySelectorAll("button,a[href]")];if(!els.length)return;const a=els[0],z=els[els.length-1];
+    if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}
+});
+window.addEventListener("hashchange",openFromHash);
+document.addEventListener("click",e=>{
+  const c=e.target.closest(".mood");
+  if(c){mood=c.dataset.m||null;rolled=null;beep(440+Object.keys(MOODS).indexOf(mood)*90);renderMoods();renderFeature();flash();return}
+  if(e.target.id==="modal"){closeFilm();return}
+  const o=e.target.closest("[data-open]");
+  if(o){openFilm(+o.dataset.open);return}
+  const a=e.target.closest("[data-act]");
+  if(a){
+    if(a.dataset.act==="close"){closeFilm();return}
+    if(a.dataset.act==="roll"){const p=pool();rolled=p[Math.floor(Math.random()*p.length)]||null;beep(880,.05);setTimeout(()=>beep(1320,.08),70)}
+    else{rolled=null;beep(520)}
+    renderFeature();flash();return;
+  }
+  if(e.target.id==="more"){shown+=48;beep(600);renderLists();return}
+  if(e.target.id==="snd"){snd=!snd;e.target.textContent="SOUND: "+(snd?"ON":"OFF");e.target.setAttribute("aria-pressed",snd);beep(990);return}
+  const w=e.target.closest("[data-w]");
+  if(w){const id=+w.dataset.w,add=!list.includes(id);list=add?[...list,id]:list.filter(x=>x!==id);save();beep(add?880:330,.1);renderFeature();renderLists();document.querySelectorAll("#sheet .btn[data-w]").forEach(b=>{b.textContent=add?"✓ SAVED":"+ WATCHLIST";b.setAttribute("aria-pressed",add)})}
+});
+document.addEventListener("pointermove",e=>{
+  if(calm)return;
+  const g=e.target.closest&&e.target.closest(".glass"),t=e.target.closest&&e.target.closest(".tilt");
+  if(g){const r=g.getBoundingClientRect();g.style.setProperty("--mx",(e.clientX-r.left)+"px");g.style.setProperty("--my",(e.clientY-r.top)+"px")}
+  if(hot&&hot!==t){hot.style.setProperty("--rx","0deg");hot.style.setProperty("--ry","0deg")}
+  if(t){const r=t.getBoundingClientRect();t.style.setProperty("--rx",(-((e.clientY-r.top)/r.height-.5)*16)+"deg");t.style.setProperty("--ry",(((e.clientX-r.left)/r.width-.5)*16)+"deg")}
+  hot=t;
+});
+document.addEventListener("error",e=>{if(e.target.tagName==="IMG")e.target.remove()},true);
+$("q").addEventListener("input",()=>{shown=48;renderLists()});
+$("genre").addEventListener("change",()=>{shown=48;renderLists()});
+$("date").textContent=new Date().toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"}).toUpperCase();
+const n=streak();$("streak").textContent="STREAK: "+n+(n>1?" DAYS":" DAY");
+renderMoods();
+fetch("movies.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+  movies=d.movies;region=d.region||"LK";byId=new Map(movies.map(f=>[f.id,f]));
+  $("genre").innerHTML='<option value="">All genres</option>'+[...new Set(movies.flatMap(f=>f.g))].sort().map(g=>`<option>${esc(g)}</option>`).join("");
+  renderFeature();flash();renderLists();openFromHash();
+}).catch(()=>{$("feature").innerHTML='<p class="note">Could not load movies.json. Open this page through a local server (python -m http.server) in the folder that contains movies.json.</p>'});
+</script>
+</body>
+</html>
