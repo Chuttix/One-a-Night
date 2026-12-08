@@ -140,10 +140,12 @@ footer{margin-top:50px;font-size:18px;color:var(--mute)}
 
 <section><h3>▶ MUST SEE BEFORE YOU DIE</h3><p class="note" id="mustinfo"></p><div class="bar" id="mustbar"><i></i></div><div class="grid" id="must"></div></section>
 
+<section id="gems" hidden><h3>💎 HIDDEN GEMS</h3><p class="note" id="geminfo"></p><div class="row" style="margin-bottom:16px"><button class="btn" data-act="gemshuffle">🎲 SHUFFLE GEMS</button></div><div class="grid" id="gemgrid"></div></section>
+
 <section><h3>▶ MY WATCHLIST</h3><div class="grid" id="watchlist"></div></section>
 
 <section><h3>▶ ALL FILMS</h3>
-<div class="tools"><input type="search" id="q" placeholder="Search by title" aria-label="Search films"><select id="genre" aria-label="Genre"><option value="">All genres</option></select></div>
+<div class="tools"><input type="search" id="q" placeholder="Search by title" aria-label="Search films"><select id="genre" aria-label="Genre"><option value="">All genres</option></select><select id="kind" aria-label="Type of film"><option value="">All films</option><option value="gem">💎 Hidden gems only</option><option value="top">Well-known only</option></select></div>
 <div class="grid" id="all"></div>
 <button class="btn more" id="more" hidden>Show more</button>
 </section>
@@ -223,7 +225,7 @@ function renderPlayer(){
   <div class="row"><button class="btn alt" data-act="backup">COPY BACKUP</button><button class="btn alt" data-act="restore">RESTORE</button></div></div>`;
 }
 function refresh(id){
-  renderFeature();renderLists();renderMust();renderPlayer();
+  renderFeature();renderLists();renderMust();renderPlayer();renderGems();
   document.querySelectorAll("#sheet .btn[data-seen]").forEach(b=>{const on=!!seen[id];b.textContent=on?"★ WATCHED":"✓ MARK WATCHED";b.setAttribute("aria-pressed",on)});
   document.querySelectorAll("#sheet .btn[data-w]").forEach(b=>{const on=list.includes(id);b.textContent=on?"✓ SAVED":"+ WATCHLIST";b.setAttribute("aria-pressed",on)});
 }
@@ -231,7 +233,7 @@ function toggleSeen(id){
   if(!byId.has(id))return;
   if(seen[id]){delete seen[id];saveSeen();beep(330,.1);refresh(id);return}
   const before=rankOf(xpTotal()),s=streakInfo(),n=s.done?s.n:s.n+1,df=todays();
-  const gain=10+(df&&df.id===id?20:0)+(must.some(m=>m.id===id)?15:0)+Math.min(n,10);
+  const gain=10+(df&&df.id===id?20:0)+(byId.get(id).gem?10:0)+(must.some(m=>m.id===id)?15:0)+Math.min(n,10);
   seen[id]={d:dayNum(),x:gain};list=list.filter(x=>x!==id);save();saveSeen();
   const after=rankOf(xpTotal());
   beep(880,.06);setTimeout(()=>beep(1175,.06),70);setTimeout(()=>beep(1568,.1),140);
@@ -250,8 +252,8 @@ function restore(){
     list=d.w.filter(Number.isInteger);seen=s;save();saveSeen();refresh(null);toast("BACKUP RESTORED")}catch(e){toast("INVALID BACKUP CODE")}
 }
 function pool(){
-  let p=movies.filter(f=>f.r>=7.2&&f.p&&(!mood||inMood(f,mood)));
-  if(!p.length)p=movies.filter(f=>!mood||inMood(f,mood));
+  let p=movies.filter(f=>!f.gem&&f.r>=7.2&&f.p&&(!mood||inMood(f,mood)));
+  if(!p.length)p=movies.filter(f=>!f.gem&&(!mood||inMood(f,mood)));
   return p;
 }
 function todays(){const p=pool().sort((a,b)=>a.id-b.id);return p.length?p[(dayNum()*2654435761>>>0)%p.length]:null}
@@ -279,11 +281,11 @@ function renderFeature(){
   <button class="btn alt" data-seen="${f.id}" aria-pressed="${!!seen[f.id]}">${seen[f.id]?"★ WATCHED":"✓ MARK WATCHED"}</button><button class="btn alt" data-open="${f.id}">ℹ DETAILS</button><button class="btn alt" data-act="roll">🎲 SURPRISE ME</button>${rolled?'<button class="btn alt" data-act="daily">↩ DAILY PICK</button>':""}</div></div>`;
 }
 function grid(el,items,empty){
-  el.innerHTML=items.length?items.map(f=>{const on=list.includes(f.id),sn=!!seen[f.id];return `<div class="card glass${on?" saved":""}${sn?" seen":""}"><button class="open" data-open="${f.id}" aria-label="${esc(f.t)}, view details">${poster(f)}<strong>${esc(f.t)}</strong><small>${f.y||""} · ★ ${f.r}</small></button><button class="qa" data-w="${f.id}" aria-pressed="${on}" aria-label="${on?"Remove from":"Add to"} watchlist: ${esc(f.t)}">${on?"−":"+"}</button><button class="qs" data-seen="${f.id}" aria-pressed="${sn}" aria-label="${sn?"Unmark":"Mark"} watched: ${esc(f.t)}">✓</button></div>`}).join(""):`<p class="empty">${empty}</p>`;
+  el.innerHTML=items.length?items.map(f=>{const on=list.includes(f.id),sn=!!seen[f.id];return `<div class="card glass${on?" saved":""}${sn?" seen":""}"><button class="open" data-open="${f.id}" aria-label="${esc(f.t)}, view details">${poster(f)}<strong>${esc(f.t)}</strong><small>${f.y||""} · ★ ${f.r}${f.gem?" · 💎":""}</small></button><button class="qa" data-w="${f.id}" aria-pressed="${on}" aria-label="${on?"Remove from":"Add to"} watchlist: ${esc(f.t)}">${on?"−":"+"}</button><button class="qs" data-seen="${f.id}" aria-pressed="${sn}" aria-label="${sn?"Unmark":"Mark"} watched: ${esc(f.t)}">✓</button></div>`}).join(""):`<p class="empty">${empty}</p>`;
 }
 function filtered(){
-  const q=$("q").value.trim().toLowerCase(),g=$("genre").value;
-  return movies.filter(f=>(!q||f.t.toLowerCase().includes(q))&&(!g||f.g.includes(g)));
+  const q=$("q").value.trim().toLowerCase(),g=$("genre").value,k=$("kind").value;
+  return movies.filter(f=>(!q||f.t.toLowerCase().includes(q))&&(!g||f.g.includes(g))&&(k==="gem"?f.gem:k==="top"?!f.gem:true));
 }
 function renderLists(){
   grid($("watchlist"),list.map(i=>byId.get(i)).filter(Boolean),"Nothing saved yet. Add tonight’s pick or tap any film below.");
@@ -326,6 +328,26 @@ function closeFilm(){
   try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
   if(lastFocus&&lastFocus.focus)lastFocus.focus();
 }
+let gemSeed=0;
+function renderGems(){
+  const sec=$("gems");
+  if(!movies.some(f=>f.gem)){sec.hidden=true;return}
+  sec.hidden=false;
+  const s=gemSeed||dayNum(),all=movies.filter(f=>f.gem&&f.p&&f.r>=7&&(!mood||inMood(f,mood)));
+  const pick=all.map(f=>[Math.imul(f.id^s,2654435761)>>>0,f]).sort((a,b)=>a[0]-b[0]).slice(0,12).map(a=>a[1]);
+  $("geminfo").textContent=`${movies.filter(f=>f.gem).length.toLocaleString()} hidden gems in the vault${mood?` · filtered by ${mood}`:""}. Highly rated, rarely talked about. +10 bonus XP for each one you watch.`;
+  grid($("gemgrid"),pick,"No hidden gems match this mood yet. Try another one.");
+}
+function loadGems(){
+  fetch("gems.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+    const have=new Set(movies.map(f=>f.id)),g=(d.movies||[]).filter(f=>!have.has(f.id)).map(f=>{f.gem=true;return f});
+    if(!g.length)return;
+    movies=movies.concat(g);g.forEach(f=>byId.set(f.id,f));
+    $("genre").innerHTML='<option value="">All genres</option>'+[...new Set(movies.flatMap(f=>f.g))].sort().map(x=>`<option>${esc(x)}</option>`).join("");
+    renderGems();renderLists();
+    if(openId===null)openFromHash();
+  }).catch(()=>{});
+}
 function openFromHash(){const m=/^#film-(\d+)$/.exec(location.hash);if(m)openFilm(+m[1])}
 document.addEventListener("keydown",e=>{
   if(openId===null)return;
@@ -336,7 +358,7 @@ document.addEventListener("keydown",e=>{
 window.addEventListener("hashchange",openFromHash);
 document.addEventListener("click",e=>{
   const c=e.target.closest(".mood");
-  if(c){mood=c.dataset.m||null;rolled=null;beep(440+Object.keys(MOODS).indexOf(mood)*90);renderMoods();renderFeature();flash();return}
+  if(c){mood=c.dataset.m||null;rolled=null;beep(440+Object.keys(MOODS).indexOf(mood)*90);renderMoods();renderFeature();flash();renderGems();return}
   if(e.target.id==="modal"){closeFilm();return}
   const o=e.target.closest("[data-open]");
   if(o){openFilm(+o.dataset.open);return}
@@ -345,6 +367,7 @@ document.addEventListener("click",e=>{
     if(a.dataset.act==="close"){closeFilm();return}
     if(a.dataset.act==="backup"){backup();return}
     if(a.dataset.act==="restore"){restore();return}
+    if(a.dataset.act==="gemshuffle"){gemSeed=Math.random()*1e6|0;renderGems();beep(700,.05);return}
     if(a.dataset.act==="roll"){const p=pool();rolled=p[Math.floor(Math.random()*p.length)]||null;beep(880,.05);setTimeout(()=>beep(1320,.08),70)}
     else{rolled=null;beep(520)}
     renderFeature();flash();return;
@@ -354,7 +377,7 @@ document.addEventListener("click",e=>{
   const sb=e.target.closest("[data-seen]");
   if(sb){toggleSeen(+sb.dataset.seen);return}
   const w=e.target.closest("[data-w]");
-  if(w){const id=+w.dataset.w,add=!list.includes(id);list=add?[...list,id]:list.filter(x=>x!==id);save();beep(add?880:330,.1);renderFeature();renderLists();document.querySelectorAll("#sheet .btn[data-w]").forEach(b=>{b.textContent=add?"✓ SAVED":"+ WATCHLIST";b.setAttribute("aria-pressed",add)})}
+  if(w){const id=+w.dataset.w,add=!list.includes(id);list=add?[...list,id]:list.filter(x=>x!==id);save();beep(add?880:330,.1);renderFeature();renderLists();renderGems();document.querySelectorAll("#sheet .btn[data-w]").forEach(b=>{b.textContent=add?"✓ SAVED":"+ WATCHLIST";b.setAttribute("aria-pressed",add)})}
 });
 document.addEventListener("pointermove",e=>{
   if(calm)return;
@@ -367,13 +390,14 @@ document.addEventListener("pointermove",e=>{
 document.addEventListener("error",e=>{if(e.target.tagName==="IMG")e.target.remove()},true);
 $("q").addEventListener("input",()=>{shown=48;renderLists()});
 $("genre").addEventListener("change",()=>{shown=48;renderLists()});
+$("kind").addEventListener("change",()=>{shown=48;renderLists()});
 $("date").textContent=new Date().toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"}).toUpperCase();
 renderPlayer();
 renderMoods();
 fetch("movies.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
   movies=d.movies;region=d.region||"LK";byId=new Map(movies.map(f=>[f.id,f]));
   $("genre").innerHTML='<option value="">All genres</option>'+[...new Set(movies.flatMap(f=>f.g))].sort().map(g=>`<option>${esc(g)}</option>`).join("");
-  buildMust();renderFeature();flash();renderLists();renderMust();renderPlayer();openFromHash();
+  buildMust();renderFeature();flash();renderLists();renderMust();renderPlayer();openFromHash();loadGems();
 }).catch(()=>{$("feature").innerHTML='<p class="note">Could not load movies.json. Open this page through a local server (python -m http.server) in the folder that contains movies.json.</p>'});
 </script>
 </body>
