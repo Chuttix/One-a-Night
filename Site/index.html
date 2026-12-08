@@ -101,6 +101,25 @@ select option{color:#1a0033}
 .more{margin:26px auto 0;display:block}
 footer{margin-top:50px;font-size:18px;color:var(--mute)}
 @media (max-width:700px){.feature{grid-template-columns:1fr}.feature .poster{max-width:210px}}
+.card{backdrop-filter:none;-webkit-backdrop-filter:none}
+.card>.qs{position:absolute;top:16px;left:16px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.55);background:rgba(16,0,43,.7);color:#fff;font:24px/1 "VT323",monospace;cursor:pointer;padding:0;z-index:3}
+.card>.qs[aria-pressed="true"]{background:linear-gradient(#ffe36b,#ff9d2e);color:#3b1600;border-color:#ffe36b;box-shadow:0 0 14px rgba(255,160,40,.8)}
+.card.seen{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 0 0 2px rgba(255,227,107,.7),0 0 22px rgba(255,200,60,.35)}
+.player{margin-top:22px;padding:22px;display:grid;grid-template-columns:1fr 1fr;gap:18px 30px}
+.player h3{margin:0 0 12px;font-size:16px}
+.bar{height:14px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden;box-shadow:inset 0 2px 4px rgba(0,0,0,.4)}
+.bar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--cyan),var(--pink));box-shadow:0 0 14px var(--pink);transition:width .6s}
+#mustbar{margin:0 0 18px}
+.week{display:flex;gap:8px;margin-bottom:10px}
+.dot{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:var(--mute)}
+.dot.on{background:linear-gradient(#ffe36b,#ff9d2e);color:#3b1600;border-color:#ffe36b;box-shadow:0 0 14px rgba(255,160,40,.7)}
+.dot.today{outline:2px dashed var(--cyan);outline-offset:2px}
+.stats{display:flex;gap:22px;flex-wrap:wrap;color:var(--mute);margin-top:6px}
+.stats b{display:block;font:400 17px "Press Start 2P",monospace;color:var(--yel);margin-bottom:4px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:70;padding:16px 22px;font:400 11px/1.6 "Press Start 2P",monospace;color:var(--yel);text-align:center;max-width:92vw}
+.toast.pop{animation:ding .4s ease-out}
+@keyframes ding{from{opacity:0;transform:translate(-50%,18px) scale(.9)}}
+@media (max-width:700px){.player{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -117,6 +136,10 @@ footer{margin-top:50px;font-size:18px;color:var(--mute)}
 
 <article class="feature glass" id="feature" aria-live="polite"><p class="note blink">LOADING…</p></article>
 
+<div class="player glass" id="player"></div>
+
+<section><h3>▶ MUST SEE BEFORE YOU DIE</h3><p class="note" id="mustinfo"></p><div class="bar" id="mustbar"><i></i></div><div class="grid" id="must"></div></section>
+
 <section><h3>▶ MY WATCHLIST</h3><div class="grid" id="watchlist"></div></section>
 
 <section><h3>▶ ALL FILMS</h3>
@@ -128,6 +151,7 @@ footer{margin-top:50px;font-size:18px;color:var(--mute)}
 <footer>This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming availability data is provided by JustWatch.</footer>
 </main>
 <div class="modal" id="modal" hidden><div class="sheet glass" id="sheet" role="dialog" aria-modal="true" aria-labelledby="mt"></div></div>
+<div class="toast glass" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script>
 const IMG="https://image.tmdb.org/t/p/w342";
@@ -147,7 +171,7 @@ try{list=JSON.parse(localStorage.getItem("ian-watchlist")||"[]")}catch(e){list=[
 if(!Array.isArray(list))list=[];
 const save=()=>{try{localStorage.setItem("ian-watchlist",JSON.stringify(list))}catch(e){}};
 const hue=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h};
-const dayNum=()=>{const d=new Date();return Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()/864e5)};
+const dayNum=(d=new Date())=>Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()/864e5);
 const inMood=(f,k)=>{const m=MOODS[k];return f.g.some(x=>m.any.includes(x))&&!f.g.some(x=>m.not.includes(x))};
 
 function beep(f=660,d=.08){
@@ -155,10 +179,75 @@ function beep(f=660,d=.08){
   if(!snd||!AC)return;
   try{ctx=ctx||new AC();const o=ctx.createOscillator(),g=ctx.createGain();o.type="square";o.frequency.value=f;g.gain.value=.04;o.connect(g);g.connect(ctx.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+d);o.stop(ctx.currentTime+d)}catch(e){}
 }
-function streak(){
-  try{const t=dayNum();let s=JSON.parse(localStorage.getItem("ian-streak")||"{}");
-  if(s.d!==t){s={d:t,n:s.d===t-1?(s.n||0)+1:1};localStorage.setItem("ian-streak",JSON.stringify(s))}
-  return s.n||1}catch(e){return 1}
+const RANKS=[[0,"ROOKIE"],[50,"USHER"],[150,"PROJECTIONIST"],[350,"CRITIC"],[700,"DIRECTOR"],[1200,"AUTEUR"],[2000,"ARCADE LEGEND"]];
+const MUST=`Nosferatu|1922;Metropolis|1927;City Lights|1931;Modern Times|1936;The Wizard of Oz|1939;Citizen Kane|1941;Casablanca|1942;It's a Wonderful Life|1946;Bicycle Thieves|1948;Rashomon|1950;Sunset Boulevard|1950;Singin' in the Rain|1952;Ikiru|1952;Tokyo Story|1953;Rear Window|1954;Seven Samurai|1954;On the Waterfront|1954;Pather Panchali|1955;12 Angry Men|1957;Mother India|1957;Vertigo|1958;Some Like It Hot|1959;The 400 Blows|1959;Psycho|1960;La Dolce Vita|1960;Breathless|1960;Lawrence of Arabia|1962;Dr. Strangelove|1964;The Good, the Bad and the Ugly|1966;Bonnie and Clyde|1967;The Graduate|1967;2001: A Space Odyssey|1968;Easy Rider|1969;A Clockwork Orange|1971;The Godfather|1972;The Godfather Part II|1974;Chinatown|1974;Jaws|1975;One Flew Over the Cuckoo's Nest|1975;Sholay|1975;Taxi Driver|1976;Star Wars|1977;Annie Hall|1977;Apocalypse Now|1979;Alien|1979;Raging Bull|1980;The Shining|1980;Raiders of the Lost Ark|1981;Blade Runner|1982;E.T. the Extra-Terrestrial|1982;Amadeus|1984;Back to the Future|1985;Ran|1985;Aliens|1986;Cinema Paradiso|1988;Do the Right Thing|1989;Goodfellas|1990;The Silence of the Lambs|1991;Unforgiven|1992;Schindler's List|1993;Jurassic Park|1993;Pulp Fiction|1994;The Shawshank Redemption|1994;Forrest Gump|1994;Se7en|1995;Heat|1995;Fargo|1996;Titanic|1997;Princess Mononoke|1997;Life Is Beautiful|1997;The Matrix|1999;Fight Club|1999;American Beauty|1999;In the Mood for Love|2000;Memento|2000;Gladiator|2000;Spirited Away|2001;Lagaan|2001;City of God|2002;The Pianist|2002;Oldboy|2003;Lost in Translation|2003;Eternal Sunshine of the Spotless Mind|2004;Pan's Labyrinth|2006;The Departed|2006;No Country for Old Men|2007;There Will Be Blood|2007;The Dark Knight|2008;WALL-E|2008;Slumdog Millionaire|2008;Up|2009;3 Idiots|2009;Inception|2010;The Social Network|2010;Black Swan|2010;Whiplash|2014;Interstellar|2014;The Grand Budapest Hotel|2014;Mad Max: Fury Road|2015;Moonlight|2016;La La Land|2016;Get Out|2017;Spider-Man: Into the Spider-Verse|2018;Roma|2018;Parasite|2019;Everything Everywhere All at Once|2022;Oppenheimer|2023`.split(";").map(s=>s.split("|"));
+let seen={},must=[],tt;
+try{seen=JSON.parse(localStorage.getItem("ian-seen")||"{}")}catch(e){seen={}}
+if(!seen||typeof seen!=="object"||Array.isArray(seen))seen={};
+const saveSeen=()=>{try{localStorage.setItem("ian-seen",JSON.stringify(seen))}catch(e){}};
+const xpTotal=()=>Object.values(seen).reduce((a,v)=>a+(v.x||0),0);
+const rankOf=xp=>{let r=0;RANKS.forEach((x,i)=>{if(xp>=x[0])r=i});return r};
+function streakInfo(){
+  const days=new Set(Object.values(seen).map(v=>v.d)),t=dayNum(),done=days.has(t);
+  let n=0,c=done?t:t-1;while(days.has(c)){n++;c--}
+  let best=0,run=0;[...days].sort((a,b)=>a-b).forEach((d,i,a)=>{run=i&&d===a[i-1]+1?run+1:1;best=Math.max(best,run)});
+  return{days,n,done,best};
+}
+function toast(m){const e=$("toast");e.textContent=m;e.hidden=false;e.classList.remove("pop");void e.offsetWidth;e.classList.add("pop");clearTimeout(tt);tt=setTimeout(()=>{e.hidden=true},2800)}
+function buildMust(){
+  const norm=s=>s.toLowerCase().replace(/[^a-z0-9]+/g," ").trim(),ids=new Set();must=[];
+  movies.forEach(m=>{m._n=norm(m.t)});
+  for(const [t,y] of MUST){
+    const n=norm(t),ok=m=>Math.abs(m.y-y)<=1;
+    const f=movies.find(m=>ok(m)&&m._n===n)||movies.find(m=>ok(m)&&m._n.startsWith(n+" "));
+    if(f&&!ids.has(f.id)){ids.add(f.id);must.push(f)}
+  }
+}
+function renderMust(){
+  const sc=must.filter(f=>seen[f.id]).length,pct=must.length?Math.round(sc/must.length*100):0;
+  $("mustinfo").textContent=must.length?`${sc} of ${must.length} seen · ${pct}%. Mark a film as watched to tick it off and earn XP.`:"Loading…";
+  $("mustbar").firstElementChild.style.width=pct+"%";
+  grid($("must"),must,"Could not match the must-see list to your film data.");
+}
+function renderPlayer(){
+  const s=streakInfo(),xp=xpTotal(),r=rankOf(xp),nx=RANKS[r+1],lo=RANKS[r][0],pct=nx?Math.round((xp-lo)/(nx[0]-lo)*100):100;
+  const sc=must.filter(f=>seen[f.id]).length;
+  const wk=Array.from({length:7},(_,k)=>{const dt=new Date();dt.setDate(dt.getDate()-(6-k));const on=s.days.has(dayNum(dt));return `<span class="dot${on?" on":""}${k===6?" today":""}" title="${dt.toDateString()}">${on?"✓":dt.toLocaleDateString(undefined,{weekday:"narrow"})}</span>`}).join("");
+  $("streak").textContent="🔥 "+s.n;
+  $("player").innerHTML=`<div><p class="lab">▶ PLAYER 1 · RANK ${r+1}/${RANKS.length}</p><h3>${RANKS[r][1]}</h3>
+  <div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Progress to next rank"><i style="width:${pct}%"></i></div>
+  <p class="meta">${xp} XP${nx?` · ${nx[0]-xp} to ${nx[1]}`:" · MAX RANK"}</p>
+  <div class="stats"><span><b>${Object.keys(seen).length}</b>WATCHED</span><span><b>${sc}/${must.length}</b>MUST-SEE</span><span><b>${s.best}</b>BEST STREAK</span></div></div>
+  <div><p class="lab">🔥 ${s.n}-DAY STREAK</p><div class="week">${wk}</div>
+  <p class="meta">${s.done?"Streak safe for today ✓":s.n?"Watch a film today to keep your streak alive!":"Mark a film as watched to start your streak."}</p>
+  <div class="row"><button class="btn alt" data-act="backup">COPY BACKUP</button><button class="btn alt" data-act="restore">RESTORE</button></div></div>`;
+}
+function refresh(id){
+  renderFeature();renderLists();renderMust();renderPlayer();
+  document.querySelectorAll("#sheet .btn[data-seen]").forEach(b=>{const on=!!seen[id];b.textContent=on?"★ WATCHED":"✓ MARK WATCHED";b.setAttribute("aria-pressed",on)});
+  document.querySelectorAll("#sheet .btn[data-w]").forEach(b=>{const on=list.includes(id);b.textContent=on?"✓ SAVED":"+ WATCHLIST";b.setAttribute("aria-pressed",on)});
+}
+function toggleSeen(id){
+  if(!byId.has(id))return;
+  if(seen[id]){delete seen[id];saveSeen();beep(330,.1);refresh(id);return}
+  const before=rankOf(xpTotal()),s=streakInfo(),n=s.done?s.n:s.n+1,df=todays();
+  const gain=10+(df&&df.id===id?20:0)+(must.some(m=>m.id===id)?15:0)+Math.min(n,10);
+  seen[id]={d:dayNum(),x:gain};list=list.filter(x=>x!==id);save();saveSeen();
+  const after=rankOf(xpTotal());
+  beep(880,.06);setTimeout(()=>beep(1175,.06),70);setTimeout(()=>beep(1568,.1),140);
+  toast(after>before?`RANK UP! ${RANKS[after][1]}`:`+${gain} XP${s.done?"":` · 🔥 ${n}-DAY STREAK`}`);
+  refresh(id);
+}
+function backup(){
+  const code=btoa(JSON.stringify({w:list,s:seen}));
+  if(navigator.clipboard)navigator.clipboard.writeText(code).then(()=>toast("BACKUP CODE COPIED"),()=>prompt("Copy your backup code:",code));
+  else prompt("Copy your backup code:",code);
+}
+function restore(){
+  const c=prompt("Paste your backup code. It replaces the data in this browser:");if(!c)return;
+  try{const d=JSON.parse(atob(c.trim()));if(!Array.isArray(d.w)||!d.s||typeof d.s!=="object")throw 0;
+    const s={};for(const k in d.s){const v=d.s[k];if(v&&Number.isFinite(v.d)&&Number.isFinite(v.x))s[+k]={d:v.d,x:v.x}}
+    list=d.w.filter(Number.isInteger);seen=s;save();saveSeen();refresh(null);toast("BACKUP RESTORED")}catch(e){toast("INVALID BACKUP CODE")}
 }
 function pool(){
   let p=movies.filter(f=>f.r>=7.2&&f.p&&(!mood||inMood(f,mood)));
@@ -187,10 +276,10 @@ function renderFeature(){
   <p class="where">${f.s.length?`Streaming in ${esc(region)}: ${f.s.map(esc).join(", ")}`:`No streaming info for ${esc(region)}`}</p>
   <div class="row"><button class="btn" data-w="${f.id}" aria-pressed="${on}">${on?"✓ SAVED":"+ WATCHLIST"}</button>
   <a class="btn alt" target="_blank" rel="noopener" href="${trailer}">▶ TRAILER</a>
-  <button class="btn alt" data-open="${f.id}">ℹ DETAILS</button><button class="btn alt" data-act="roll">🎲 SURPRISE ME</button>${rolled?'<button class="btn alt" data-act="daily">↩ DAILY PICK</button>':""}</div></div>`;
+  <button class="btn alt" data-seen="${f.id}" aria-pressed="${!!seen[f.id]}">${seen[f.id]?"★ WATCHED":"✓ MARK WATCHED"}</button><button class="btn alt" data-open="${f.id}">ℹ DETAILS</button><button class="btn alt" data-act="roll">🎲 SURPRISE ME</button>${rolled?'<button class="btn alt" data-act="daily">↩ DAILY PICK</button>':""}</div></div>`;
 }
 function grid(el,items,empty){
-  el.innerHTML=items.length?items.map(f=>{const on=list.includes(f.id);return `<div class="card glass${on?" saved":""}"><button class="open" data-open="${f.id}" aria-label="${esc(f.t)}, view details">${poster(f)}<strong>${esc(f.t)}</strong><small>${f.y||""} · ★ ${f.r}</small></button><button class="qa" data-w="${f.id}" aria-pressed="${on}" aria-label="${on?"Remove from":"Add to"} watchlist: ${esc(f.t)}">${on?"✓":"+"}</button></div>`}).join(""):`<p class="empty">${empty}</p>`;
+  el.innerHTML=items.length?items.map(f=>{const on=list.includes(f.id),sn=!!seen[f.id];return `<div class="card glass${on?" saved":""}${sn?" seen":""}"><button class="open" data-open="${f.id}" aria-label="${esc(f.t)}, view details">${poster(f)}<strong>${esc(f.t)}</strong><small>${f.y||""} · ★ ${f.r}</small></button><button class="qa" data-w="${f.id}" aria-pressed="${on}" aria-label="${on?"Remove from":"Add to"} watchlist: ${esc(f.t)}">${on?"−":"+"}</button><button class="qs" data-seen="${f.id}" aria-pressed="${sn}" aria-label="${sn?"Unmark":"Mark"} watched: ${esc(f.t)}">✓</button></div>`}).join(""):`<p class="empty">${empty}</p>`;
 }
 function filtered(){
   const q=$("q").value.trim().toLowerCase(),g=$("genre").value;
@@ -219,7 +308,7 @@ function renderModal(id){
   <div class="tags">${f.g.map(x=>`<span class="tag">${esc(x)}</span>`).join("")}</div>
   <dl class="facts">${rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>
   <p class="where">${f.s.length?`Streaming in ${esc(region)}: ${f.s.map(esc).join(", ")}`:`No streaming info for ${esc(region)}`}</p>
-  <div class="row"><button class="btn" data-w="${f.id}" aria-pressed="${on}">${on?"✓ SAVED":"+ WATCHLIST"}</button><a class="btn alt" target="_blank" rel="noopener" href="${trailer}">▶ TRAILER</a></div>
+  <div class="row"><button class="btn" data-w="${f.id}" aria-pressed="${on}">${on?"✓ SAVED":"+ WATCHLIST"}</button><a class="btn alt" target="_blank" rel="noopener" href="${trailer}">▶ TRAILER</a><button class="btn alt" data-seen="${f.id}" aria-pressed="${!!seen[f.id]}">${seen[f.id]?"★ WATCHED":"✓ MARK WATCHED"}</button></div>
   ${sim.length?`<p class="lab" style="margin-top:24px">▶ MORE LIKE THIS</p><div class="sim">${sim.map(s=>`<button class="open" data-open="${s.id}" aria-label="${esc(s.t)}">${poster(s)}<strong>${esc(s.t)}</strong></button>`).join("")}</div>`:""}
   </div></div></div>`;
 }
@@ -254,12 +343,16 @@ document.addEventListener("click",e=>{
   const a=e.target.closest("[data-act]");
   if(a){
     if(a.dataset.act==="close"){closeFilm();return}
+    if(a.dataset.act==="backup"){backup();return}
+    if(a.dataset.act==="restore"){restore();return}
     if(a.dataset.act==="roll"){const p=pool();rolled=p[Math.floor(Math.random()*p.length)]||null;beep(880,.05);setTimeout(()=>beep(1320,.08),70)}
     else{rolled=null;beep(520)}
     renderFeature();flash();return;
   }
   if(e.target.id==="more"){shown+=48;beep(600);renderLists();return}
   if(e.target.id==="snd"){snd=!snd;e.target.textContent="SOUND: "+(snd?"ON":"OFF");e.target.setAttribute("aria-pressed",snd);beep(990);return}
+  const sb=e.target.closest("[data-seen]");
+  if(sb){toggleSeen(+sb.dataset.seen);return}
   const w=e.target.closest("[data-w]");
   if(w){const id=+w.dataset.w,add=!list.includes(id);list=add?[...list,id]:list.filter(x=>x!==id);save();beep(add?880:330,.1);renderFeature();renderLists();document.querySelectorAll("#sheet .btn[data-w]").forEach(b=>{b.textContent=add?"✓ SAVED":"+ WATCHLIST";b.setAttribute("aria-pressed",add)})}
 });
@@ -275,12 +368,12 @@ document.addEventListener("error",e=>{if(e.target.tagName==="IMG")e.target.remov
 $("q").addEventListener("input",()=>{shown=48;renderLists()});
 $("genre").addEventListener("change",()=>{shown=48;renderLists()});
 $("date").textContent=new Date().toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"}).toUpperCase();
-const n=streak();$("streak").textContent="STREAK: "+n+(n>1?" DAYS":" DAY");
+renderPlayer();
 renderMoods();
 fetch("movies.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
   movies=d.movies;region=d.region||"LK";byId=new Map(movies.map(f=>[f.id,f]));
   $("genre").innerHTML='<option value="">All genres</option>'+[...new Set(movies.flatMap(f=>f.g))].sort().map(g=>`<option>${esc(g)}</option>`).join("");
-  renderFeature();flash();renderLists();openFromHash();
+  buildMust();renderFeature();flash();renderLists();renderMust();renderPlayer();openFromHash();
 }).catch(()=>{$("feature").innerHTML='<p class="note">Could not load movies.json. Open this page through a local server (python -m http.server) in the folder that contains movies.json.</p>'});
 </script>
 </body>
