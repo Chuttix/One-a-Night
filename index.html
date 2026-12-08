@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <title>One a Night: insert coin, get a movie</title>
+<meta name="description" content="One great film picked for you every day. Hidden gems, a must-see list, streaks and ranks. Built for film lovers.">
+<meta property="og:title" content="One a Night: insert coin, get a movie">
+<meta property="og:description" content="One film a day, hidden gems, a must-see list and ranks to earn. Built for film lovers.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://chuttix.github.io/One-a-Night/">
+<meta property="og:image" content="https://chuttix.github.io/One-a-Night/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%AC%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
 <style>
 :root{--pink:#ff2e97;--cyan:#27e8ff;--yel:#ffe36b;--ink:#f6eeff;--mute:#c7b3ea;color-scheme:dark}
@@ -120,10 +128,47 @@ footer{margin-top:50px;font-size:18px;color:var(--mute)}
 .toast.pop{animation:ding .4s ease-out}
 @keyframes ding{from{opacity:0;transform:translate(-50%,18px) scale(.9)}}
 @media (max-width:700px){.player{grid-template-columns:1fr}}
+.feature{background:linear-gradient(135deg,rgba(16,0,43,.82),rgba(16,0,43,.42)),var(--bd,none) center/cover,linear-gradient(135deg,rgba(255,255,255,.17),rgba(255,255,255,.04))}
+.boot{position:fixed;inset:0;z-index:80;display:grid;place-items:center;text-align:center;padding:20px;background:radial-gradient(circle at 50% 40%,#3c096c,#10002b 70%);transition:opacity .5s}
+.boot[hidden],.lvl[hidden]{display:none}
+.boot.off{opacity:0;pointer-events:none}
+.coin{width:84px;height:84px;margin:0 auto 24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7b0,#ffcf3a 45%,#c27a00);box-shadow:0 0 30px rgba(255,200,60,.7),inset 0 0 0 6px rgba(255,255,255,.25);animation:spin 1.6s linear infinite}
+@keyframes spin{50%{transform:scaleX(.12)}}
+.ins{font:400 14px "Press Start 2P",monospace;color:var(--yel);margin:24px 0;animation:blink 1s steps(2) infinite}
+.lvl{position:fixed;inset:0;z-index:75;display:grid;place-items:center;text-align:center;background:rgba(10,0,30,.82);overflow:hidden;cursor:pointer}
+.lvl .big{font-size:64px}
+.lvl h2{font:400 clamp(18px,5vw,36px)/1.4 "Press Start 2P",monospace;color:var(--yel);text-shadow:3px 3px 0 var(--pink),0 0 30px var(--pink);margin:12px 0}
+.lvl s{position:absolute;top:-20px;width:10px;height:14px;text-decoration:none;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.toast{z-index:90}
+.rowt{font:400 12px/1.5 "Press Start 2P",monospace;margin:24px 0 10px;color:var(--cyan)}
+.rail{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 4px 14px;margin:0 -4px;scrollbar-width:thin;scrollbar-color:var(--pink) transparent}
+.rail .card{flex:0 0 150px;scroll-snap-align:start}
+.hero.playing{height:auto;aspect-ratio:16/9;background:#000}
+.hero.playing::after{display:none}
+.hero iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.mascot{display:inline-block;font-size:32px;vertical-align:middle;margin-right:6px;animation:bob 1.2s steps(2) infinite;filter:drop-shadow(3px 3px 0 rgba(0,0,0,.5))}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+html[data-theme="tokyo"]{--pink:#ff2d6f;--cyan:#00f0ff;--yel:#c6ff3d}
+html[data-theme="tokyo"] .bg{background:linear-gradient(#02030d,#0b1f4d 50%,#6b0f6b 78%,#ff2d6f)}
+html[data-theme="tokyo"] .sun{background:linear-gradient(#c6ff3d,#00f0ff 60%,#6a00ff)}
+html[data-theme="vhs"]{--pink:#ff6a2b;--cyan:#59b4ff;--yel:#ffd84a}
+html[data-theme="vhs"] .bg{background:linear-gradient(#0d0d1f,#2b1a40 45%,#8a3030 75%,#e8872d)}
+html[data-theme="vhs"] .sun{background:linear-gradient(#ffe08a,#ff7a3d 60%,#b01e3c)}
+html[data-theme="vhs"] .floor{filter:hue-rotate(170deg)}
+html[data-theme="vhs"] body::after{background:repeating-linear-gradient(0deg,rgba(0,0,0,.3) 0 2px,transparent 2px 4px)}
+html[data-theme="noir"]{--pink:#e6e6e6;--cyan:#fff;--yel:#fff}
+html[data-theme="noir"] .bg{background:linear-gradient(#050505,#262626 60%,#8a8a8a)}
+html[data-theme="noir"] .sun{background:linear-gradient(#fff,#bbb 60%,#555);box-shadow:0 0 80px rgba(255,255,255,.4)}
+html[data-theme="noir"] .floor{filter:grayscale(1)}
+html[data-theme="noir"] :is(main,.sheet){filter:grayscale(1) contrast(1.08)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div class="boot" id="boot" role="dialog" aria-label="Start screen"><div><div class="coin" aria-hidden="true"></div><h1>One a Night</h1><p class="ins">INSERT COIN</p><div class="row" style="justify-content:center"><button class="btn" id="start" data-start="1">▶ PRESS START</button><button class="btn alt" data-start="0">START QUIET</button></div></div></div>
+<div class="lvl" id="lvl" hidden role="status"><div><div class="big" aria-hidden="true">🏆</div><p class="lab">LEVEL UP!</p><h2 id="lvlname"></h2><p class="note">NEW RANK UNLOCKED · TAP TO CONTINUE</p></div></div>
 <div class="bg" aria-hidden="true"><div class="sun"></div><div class="floor"></div></div>
 <div class="ticker" aria-hidden="true"><span>★ ONE A NIGHT ★ INSERT COIN ★ ONE MOVIE EVERY DAY ★ PICK YOUR MOOD ★ PLAYER 1 READY ★ HIGH SCORE: KEEP YOUR STREAK ALIVE ★</span></div>
 <main>
@@ -137,6 +182,8 @@ footer{margin-top:50px;font-size:18px;color:var(--mute)}
 <article class="feature glass" id="feature" aria-live="polite"><p class="note blink">LOADING…</p></article>
 
 <div class="player glass" id="player"></div>
+
+<section id="rows"><h3>▶ BROWSE BY VIBE</h3><div id="rowbox"></div></section>
 
 <section><h3>▶ MUST SEE BEFORE YOU DIE</h3><p class="note" id="mustinfo"></p><div class="bar" id="mustbar"><i></i></div><div class="grid" id="must"></div></section>
 
@@ -216,28 +263,30 @@ function renderPlayer(){
   const sc=must.filter(f=>seen[f.id]).length;
   const wk=Array.from({length:7},(_,k)=>{const dt=new Date();dt.setDate(dt.getDate()-(6-k));const on=s.days.has(dayNum(dt));return `<span class="dot${on?" on":""}${k===6?" today":""}" title="${dt.toDateString()}">${on?"✓":dt.toLocaleDateString(undefined,{weekday:"narrow"})}</span>`}).join("");
   $("streak").textContent="🔥 "+s.n;
-  $("player").innerHTML=`<div><p class="lab">▶ PLAYER 1 · RANK ${r+1}/${RANKS.length}</p><h3>${RANKS[r][1]}</h3>
+  $("player").innerHTML=`<div><p class="lab">▶ PLAYER 1 · RANK ${r+1}/${RANKS.length}</p><h3><span class="mascot" aria-hidden="true">${MASCOT[r]}</span> ${RANKS[r][1]}</h3>
   <div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Progress to next rank"><i style="width:${pct}%"></i></div>
   <p class="meta">${xp} XP${nx?` · ${nx[0]-xp} to ${nx[1]}`:" · MAX RANK"}</p>
   <div class="stats"><span><b>${Object.keys(seen).length}</b>WATCHED</span><span><b>${sc}/${must.length}</b>MUST-SEE</span><span><b>${s.best}</b>BEST STREAK</span></div></div>
   <div><p class="lab">🔥 ${s.n}-DAY STREAK</p><div class="week">${wk}</div>
   <p class="meta">${s.done?"Streak safe for today ✓":s.n?"Watch a film today to keep your streak alive!":"Mark a film as watched to start your streak."}</p>
-  <div class="row"><button class="btn alt" data-act="backup">COPY BACKUP</button><button class="btn alt" data-act="restore">RESTORE</button></div></div>`;
+  <div class="row"><button class="btn alt" data-act="backup">COPY BACKUP</button><button class="btn alt" data-act="restore">RESTORE</button></div>${themeRow()}</div>`;
 }
 function refresh(id){
-  renderFeature();renderLists();renderMust();renderPlayer();renderGems();
+  renderFeature();renderLists();renderMust();renderPlayer();renderGems();renderRows();
   document.querySelectorAll("#sheet .btn[data-seen]").forEach(b=>{const on=!!seen[id];b.textContent=on?"★ WATCHED":"✓ MARK WATCHED";b.setAttribute("aria-pressed",on)});
   document.querySelectorAll("#sheet .btn[data-w]").forEach(b=>{const on=list.includes(id);b.textContent=on?"✓ SAVED":"+ WATCHLIST";b.setAttribute("aria-pressed",on)});
 }
 function toggleSeen(id){
   if(!byId.has(id))return;
   if(seen[id]){delete seen[id];saveSeen();beep(330,.1);refresh(id);return}
-  const before=rankOf(xpTotal()),s=streakInfo(),n=s.done?s.n:s.n+1,df=todays();
+  const before=rankOf(xpTotal()),ub=unlocked().length,s=streakInfo(),n=s.done?s.n:s.n+1,df=todays();
   const gain=10+(df&&df.id===id?20:0)+(byId.get(id).gem?10:0)+(must.some(m=>m.id===id)?15:0)+Math.min(n,10);
   seen[id]={d:dayNum(),x:gain};list=list.filter(x=>x!==id);save();saveSeen();
   const after=rankOf(xpTotal());
   beep(880,.06);setTimeout(()=>beep(1175,.06),70);setTimeout(()=>beep(1568,.1),140);
-  toast(after>before?`RANK UP! ${RANKS[after][1]}`:`+${gain} XP${s.done?"":` · 🔥 ${n}-DAY STREAK`}`);
+  toast(`+${gain} XP${s.done?"":` · 🔥 ${n}-DAY STREAK`}`);
+  if(after>before)levelUp(RANKS[after][1]);
+  if(unlocked().length>ub)setTimeout(()=>toast("NEW THEME UNLOCKED! Pick it on your player card"),after>before?3600:2900);
   refresh(id);
 }
 function backup(){
@@ -267,6 +316,7 @@ function flash(){const e=$("feature");e.classList.remove("pop");void e.offsetWid
 function renderFeature(){
   const f=rolled||todays();
   if(!f){$("feature").innerHTML='<p class="note">No films match this mood yet.</p>';return}
+  $("feature").style.setProperty("--bd",f.bd?`url(https://image.tmdb.org/t/p/w780${encodeURI(f.bd)})`:"none");
   const on=list.includes(f.id),o=f.o.length>320?f.o.slice(0,317).replace(/\s+\S*$/,"")+"…":f.o;
   const trailer=f.yt?`https://www.youtube.com/watch?v=${encodeURIComponent(f.yt)}`:`https://www.youtube.com/results?search_query=${encodeURIComponent(f.t+" "+f.y+" trailer")}`;
   const label=rolled?"RANDOM PICK":mood?`TONIGHT’S ${mood.toUpperCase()} PICK`:"TONIGHT’S PICK";
@@ -310,7 +360,7 @@ function renderModal(id){
   <div class="tags">${f.g.map(x=>`<span class="tag">${esc(x)}</span>`).join("")}</div>
   <dl class="facts">${rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>
   <p class="where">${f.s.length?`Streaming in ${esc(region)}: ${f.s.map(esc).join(", ")}`:`No streaming info for ${esc(region)}`}</p>
-  <div class="row"><button class="btn" data-w="${f.id}" aria-pressed="${on}">${on?"✓ SAVED":"+ WATCHLIST"}</button><a class="btn alt" target="_blank" rel="noopener" href="${trailer}">▶ TRAILER</a><button class="btn alt" data-seen="${f.id}" aria-pressed="${!!seen[f.id]}">${seen[f.id]?"★ WATCHED":"✓ MARK WATCHED"}</button></div>
+  <div class="row"><button class="btn" data-w="${f.id}" aria-pressed="${on}">${on?"✓ SAVED":"+ WATCHLIST"}</button>${f.yt?`<button class="btn alt" data-trailer="${esc(f.yt)}">▶ PLAY TRAILER</button>`:`<a class="btn alt" target="_blank" rel="noopener" href="${trailer}">▶ TRAILER</a>`}<button class="btn alt" data-seen="${f.id}" aria-pressed="${!!seen[f.id]}">${seen[f.id]?"★ WATCHED":"✓ MARK WATCHED"}</button></div>
   ${sim.length?`<p class="lab" style="margin-top:24px">▶ MORE LIKE THIS</p><div class="sim">${sim.map(s=>`<button class="open" data-open="${s.id}" aria-label="${esc(s.t)}">${poster(s)}<strong>${esc(s.t)}</strong></button>`).join("")}</div>`:""}
   </div></div></div>`;
 }
@@ -324,9 +374,53 @@ function openFilm(id){
 }
 function closeFilm(){
   if(openId===null)return;
-  openId=null;$("modal").hidden=true;document.body.style.overflow="";
+  openId=null;$("modal").hidden=true;$("sheet").innerHTML="";document.body.style.overflow="";
   try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
   if(lastFocus&&lastFocus.focus)lastFocus.focus();
+}
+const MASCOT=["🍿","🎟️","🎞️","✍️","🎬","🎩","👑"];
+const THEMES=[["arcade","ARCADE",()=>true,""],["vhs","VHS STORE",()=>streakInfo().best>=3,"3-DAY STREAK"],["tokyo","NEON TOKYO",()=>rankOf(xpTotal())>=2,"RANK PROJECTIONIST"],["noir","NOIR",()=>must.filter(f=>seen[f.id]).length>=10,"10 MUST-SEE FILMS"]];
+const unlocked=()=>THEMES.filter(t=>t[2]()).map(t=>t[0]);
+const curTheme=()=>document.documentElement.dataset.theme||"arcade";
+try{const t=localStorage.getItem("ian-theme");if(["vhs","tokyo","noir"].includes(t))document.documentElement.dataset.theme=t}catch(e){}
+function setTheme(id){
+  if(!unlocked().includes(id))return;
+  if(id==="arcade")delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=id;
+  try{localStorage.setItem("ian-theme",id)}catch(e){}
+  beep(660,.05);renderPlayer();
+}
+function themeRow(){
+  const cur=curTheme(),u=unlocked(),lock=THEMES.filter(t=>!u.includes(t[0]));
+  return `<p class="lab" style="margin-top:16px">▶ THEMES</p><div class="row">${THEMES.map(t=>u.includes(t[0])?`<button class="btn alt" data-theme="${t[0]}" aria-pressed="${cur===t[0]}">${t[1]}</button>`:`<button class="btn alt" disabled title="Unlock: ${t[3]}">🔒 ${t[1]}</button>`).join("")}</div>${lock.length?`<p class="meta">Locked: ${lock.map(t=>`${t[1]} (${t[3]})`).join(" · ")}</p>`:""}`;
+}
+let lt;
+function levelUp(name){
+  const e=$("lvl");$("lvlname").textContent=name;e.querySelectorAll("s").forEach(x=>x.remove());
+  if(!calm)for(let i=0;i<40;i++){const s=document.createElement("s");s.style.cssText=`left:${Math.random()*100}%;background:${["#ff2e97","#27e8ff","#ffe36b","#6dffae"][i%4]};animation-delay:${Math.random()*.8}s;animation-duration:${1.6+Math.random()*1.4}s`;e.appendChild(s)}
+  e.hidden=false;[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.12),i*110));
+  clearTimeout(lt);lt=setTimeout(()=>{e.hidden=true},3400);
+}
+function bootGame(on){
+  snd=on;$("snd").textContent="SOUND: "+(on?"ON":"OFF");$("snd").setAttribute("aria-pressed",on);
+  beep(523,.08);setTimeout(()=>beep(784,.08),90);setTimeout(()=>beep(1047,.14),180);
+  $("boot").classList.add("off");setTimeout(()=>{$("boot").hidden=true},520);
+  try{sessionStorage.setItem("ian-booted","1")}catch(e){}
+}
+function playTrailer(k){
+  const hero=document.querySelector("#sheet .hero");if(!hero)return;
+  hero.removeAttribute("style");hero.classList.add("playing");
+  hero.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(k)}?autoplay=1&rel=0" title="Trailer" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  hero.scrollIntoView({block:"nearest"});
+}
+const ROWS=[["Under 100 minutes",f=>f.m&&f.m<=100&&f.r>=7.2],["Best of the 90s",f=>f.y>=1990&&f.y<=1999&&f.r>=7.4],["Rainy-day comfort",f=>inMood(f,"cozy")&&f.r>=7.5],["Date night",f=>f.g.includes("Romance")&&f.r>=7.2],["Mind-benders",f=>inMood(f,"mind-bending")&&f.r>=7.5],["World cinema",f=>f.l!=="en"&&f.r>=7.5],["Before 1970",f=>f.y&&f.y<1970&&f.r>=7.5]];
+function renderRows(){
+  if(!movies.length)return;
+  const s=dayNum(),box=$("rowbox");
+  if(!box.firstChild)box.innerHTML=ROWS.map((r,i)=>`<h4 class="rowt">${r[0]}</h4><div class="rail" id="rail${i}"></div>`).join("");
+  ROWS.forEach((r,i)=>{
+    const items=movies.filter(f=>f.p&&r[1](f)).map(f=>[Math.imul(f.id^(s+i*977),2654435761)>>>0,f]).sort((a,b)=>a[0]-b[0]).slice(0,20).map(a=>a[1]);
+    grid($("rail"+i),items,"Nothing here yet.");
+  });
 }
 let gemSeed=0;
 function renderGems(){
@@ -344,7 +438,7 @@ function loadGems(){
     if(!g.length)return;
     movies=movies.concat(g);g.forEach(f=>byId.set(f.id,f));
     $("genre").innerHTML='<option value="">All genres</option>'+[...new Set(movies.flatMap(f=>f.g))].sort().map(x=>`<option>${esc(x)}</option>`).join("");
-    renderGems();renderLists();
+    renderGems();renderLists();renderRows();
     if(openId===null)openFromHash();
   }).catch(()=>{});
 }
@@ -360,6 +454,11 @@ document.addEventListener("click",e=>{
   const c=e.target.closest(".mood");
   if(c){mood=c.dataset.m||null;rolled=null;beep(440+Object.keys(MOODS).indexOf(mood)*90);renderMoods();renderFeature();flash();renderGems();return}
   if(e.target.id==="modal"){closeFilm();return}
+  if(e.target.closest("#lvl")){$("lvl").hidden=true;return}
+  const st=e.target.closest("[data-start]");
+  if(st){bootGame(st.dataset.start==="1");return}
+  const tr=e.target.closest("[data-trailer]");
+  if(tr){playTrailer(tr.dataset.trailer);return}
   const o=e.target.closest("[data-open]");
   if(o){openFilm(+o.dataset.open);return}
   const a=e.target.closest("[data-act]");
@@ -374,10 +473,12 @@ document.addEventListener("click",e=>{
   }
   if(e.target.id==="more"){shown+=48;beep(600);renderLists();return}
   if(e.target.id==="snd"){snd=!snd;e.target.textContent="SOUND: "+(snd?"ON":"OFF");e.target.setAttribute("aria-pressed",snd);beep(990);return}
+  const th=e.target.closest("[data-theme]");
+  if(th){setTheme(th.dataset.theme);return}
   const sb=e.target.closest("[data-seen]");
   if(sb){toggleSeen(+sb.dataset.seen);return}
   const w=e.target.closest("[data-w]");
-  if(w){const id=+w.dataset.w,add=!list.includes(id);list=add?[...list,id]:list.filter(x=>x!==id);save();beep(add?880:330,.1);renderFeature();renderLists();renderGems();document.querySelectorAll("#sheet .btn[data-w]").forEach(b=>{b.textContent=add?"✓ SAVED":"+ WATCHLIST";b.setAttribute("aria-pressed",add)})}
+  if(w){const id=+w.dataset.w,add=!list.includes(id);list=add?[...list,id]:list.filter(x=>x!==id);save();beep(add?880:330,.1);renderFeature();renderLists();renderGems();renderRows();document.querySelectorAll("#sheet .btn[data-w]").forEach(b=>{b.textContent=add?"✓ SAVED":"+ WATCHLIST";b.setAttribute("aria-pressed",add)})}
 });
 document.addEventListener("pointermove",e=>{
   if(calm)return;
@@ -394,10 +495,11 @@ $("kind").addEventListener("change",()=>{shown=48;renderLists()});
 $("date").textContent=new Date().toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"}).toUpperCase();
 renderPlayer();
 renderMoods();
+try{if(sessionStorage.getItem("ian-booted"))$("boot").hidden=true;else $("start").focus()}catch(e){}
 fetch("movies.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
   movies=d.movies;region=d.region||"LK";byId=new Map(movies.map(f=>[f.id,f]));
   $("genre").innerHTML='<option value="">All genres</option>'+[...new Set(movies.flatMap(f=>f.g))].sort().map(g=>`<option>${esc(g)}</option>`).join("");
-  buildMust();renderFeature();flash();renderLists();renderMust();renderPlayer();openFromHash();loadGems();
+  buildMust();renderFeature();flash();renderLists();renderMust();renderPlayer();renderRows();openFromHash();loadGems();
 }).catch(()=>{$("feature").innerHTML='<p class="note">Could not load movies.json. Open this page through a local server (python -m http.server) in the folder that contains movies.json.</p>'});
 </script>
 </body>
